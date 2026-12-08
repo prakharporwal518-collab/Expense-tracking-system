@@ -131,6 +131,13 @@ button { cursor: pointer; background: none; border: none; }
 /* ============ Shell ============ */
 .shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
 
+/* A grid track sized 1fr still has an implicit `min-width: auto`, so it cannot
+   shrink below the widest thing inside it. One wide table was enough to push
+   the content column past the viewport, and because a fixed-position element
+   is laid out against the document, the mobile nav bar stretched with it. The
+   .table-wrap scrollers only work once their column is allowed to be narrow. */
+.shell > * { min-width: 0; }
+
 .sidebar {
   background: var(--bg-soft); border-right: 1px solid var(--border);
   padding: 1.35rem 1rem; display: flex; flex-direction: column; gap: .3rem;
@@ -232,7 +239,10 @@ tbody tr:hover .row-actions { opacity: 1; }
 
 .budget-row { padding: .9rem 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
 .budget-row:last-child { border-bottom: none; }
-.budget-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .5rem; font-size: .88rem; }
+/* Icon, name, pace pill, amount and two buttons do not fit on one line on a
+   360px phone. Wrapping drops the amount and buttons to a second line instead
+   of pushing the delete button off the edge of the screen. */
+.budget-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .5rem; font-size: .88rem; }
 .budget-top .spacer { margin-left: auto; }
 
 /* ============ Insights ============ */
@@ -320,7 +330,10 @@ kbd { border: 1px solid var(--border); border-radius: 5px; padding: 0 .3rem; fon
 
 .slider-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; font-size: .85rem; }
 .slider-row label { flex: 0 0 120px; }
-.slider-row input[type=range] { flex: 1; accent-color: var(--brand); }
+/* A range input carries an intrinsic width of its own, and a flex item may not
+   shrink past that unless min-width says so. Without this the what-if row has a
+   ~456px floor and the Lab view scrolls sideways on every phone. */
+.slider-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--brand); }
 .slider-row output { flex: 0 0 56px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .filters { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
@@ -343,6 +356,12 @@ kbd { border: 1px solid var(--border); border-radius: 5px; padding: 0 .3rem; fon
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
   .span-2 { grid-column: span 1; }
   .topbar h1 { font-size: 1.25rem; }
+  /* Letting the range shrink stops the row overflowing, but on a phone that
+     leaves a slider only a few pixels wide. Giving the category name its own
+     line hands the rest of the row back to the slider. */
+  .slider-row { flex-wrap: wrap; }
+  .slider-row label { flex: 1 1 100%; }
+
   /* The quick-add bar's desktop min-width would otherwise force the whole
      topbar wider than the viewport and give the page a horizontal scrollbar. */
   .topbar { flex-wrap: wrap; }
