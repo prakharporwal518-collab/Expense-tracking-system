@@ -353,6 +353,11 @@ kbd { border: 1px solid var(--border); border-radius: 5px; padding: 0 .3rem; fon
   .sidebar-brand, .sidebar-foot { display: none; }
   .nav-item { flex-direction: column; gap: .15rem; font-size: .68rem; padding: .45rem .55rem; min-width: 62px; text-align: center; }
   .main { padding: 1rem 1rem 6rem; }
+  /* The nav becomes a fixed bar along the bottom edge here, and toasts sit
+     above it in z-order, so at their desktop offset they covered the bar and
+     swallowed taps until they dismissed. Lift them clear of it, by the same
+     amount .main is padded for the same bar. */
+  .toasts { bottom: 6rem; }
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
   .span-2 { grid-column: span 1; }
   .topbar h1 { font-size: 1.25rem; }
